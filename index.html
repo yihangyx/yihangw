@@ -113,6 +113,15 @@ body.has-pointer .cursor-glow{opacity:1}
 }
 .nav-cta:hover{transform:translateY(-1px);box-shadow:0 16px 30px -14px rgba(53,213,158,.9)}
 .nav-cta svg{width:14px;height:14px}
+.nav-qq{
+  display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:10px;
+  border:1px solid var(--edge);color:var(--acc-soft);font-size:12.5px;letter-spacing:.02em;
+  background:rgba(255,255,255,.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:background .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease),transform .3s var(--ease);
+}
+.nav-qq:hover{background:rgba(53,213,158,.13);border-color:var(--line-2);color:#dcfff1;transform:translateY(-1px)}
+.nav-qq svg{width:14px;height:14px}
+@media(max-width:940px){.nav-qq{display:none}}
 
 /* ================= Hero ================= */
 .hero{padding:72px 0 0;position:relative}
@@ -520,6 +529,35 @@ tbody td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
 .dl-side .row span{font-size:12px;color:var(--dim);letter-spacing:.04em}
 .dl-side .row b{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--acc-soft);letter-spacing:.04em}
 
+/* ================= QQ 群 ================= */
+.qq{
+  position:relative;margin-top:22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  padding:20px 24px;border-radius:18px;overflow:hidden;
+  border:1px solid rgba(182,243,218,.16);
+  background:
+    radial-gradient(90% 160% at 0% 0%,rgba(53,213,158,.14),transparent 60%),
+    linear-gradient(180deg,rgba(14,23,20,.86),rgba(7,11,10,.92));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 26px 56px -46px rgba(0,0,0,1);
+  transition:opacity .8s var(--ease),transform .5s var(--ease),border-color .35s var(--ease);
+}
+.qq:hover{border-color:rgba(53,213,158,.34);transform:translateY(-2px)}
+.qq-ic{
+  flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  border:1px solid rgba(53,213,158,.34);color:var(--acc);
+  background:linear-gradient(160deg,rgba(53,213,158,.24),rgba(53,213,158,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 26px -18px rgba(53,213,158,.8);
+}
+.qq-ic svg{width:21px;height:21px}
+.qq-txt{flex:1 1 260px;min-width:220px}
+.qq-txt b{display:block;font-size:15.5px;letter-spacing:.01em;color:#e8fff6}
+.qq-txt b em{font-family:var(--mono);font-style:normal;font-size:10.5px;letter-spacing:.18em;color:var(--acc);margin-left:8px;vertical-align:2px}
+.qq-txt small{display:block;margin-top:7px;font-size:12.5px;line-height:1.75;color:var(--muted)}
+.qq-btn{flex:0 0 auto;margin-left:auto}
+@media(max-width:680px){
+  .qq{padding:18px}
+  .qq-btn{margin-left:0;width:100%;justify-content:center}
+}
+
 /* ================= Footer ================= */
 footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0 44px;position:relative}
 .foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
@@ -627,6 +665,10 @@ footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0
       <a href="#clients">客户端对照</a>
       <a href="#trouble">排障</a>
     </nav>
+    <a class="nav-qq" href="https://qm.qq.com/q/8u6TQbZuAE" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9.9 9.9 0 0 1-3.8-.75L3 21l1.8-5.1A8.3 8.3 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
+      Q 群
+    </a>
     <a class="nav-cta" href="#download">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
       下载
@@ -1061,9 +1103,9 @@ footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
           立即下载
         </a>
-        <a class="btn btn-ghost" href="https://qm.qq.com/q/mfJDoSnVE" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          加入交流群
+        <a class="btn btn-ghost" href="https://qm.qq.com/q/8u6TQbZuAE" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9.9 9.9 0 0 1-3.8-.75L3 21l1.8-5.1A8.3 8.3 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/></svg>
+          加入 Q 群
         </a>
       </div>
     </div>
@@ -1074,6 +1116,20 @@ footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0
       <div class="row"><span>激活词</span><b>奕涵</b></div>
       <div class="row"><span>站点</span><b>YH-工具分享</b></div>
     </div>
+  </section>
+
+  <section class="qq reveal" id="qq">
+    <span class="qq-ic">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 9.9 9.9 0 0 1-3.8-.75L3 21l1.8-5.1A8.3 8.3 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/><path d="M9 11.5h.01M15 11.5h.01"/></svg>
+    </span>
+    <div class="qq-txt">
+      <b>Q 群 · AI深度思考<em>QQ GROUP</em></b>
+      <small>下载失败、激活词不生效、客户端版本切换、排障答疑，都在群里问。免费软件分享，不收费、不卖卡密。</small>
+    </div>
+    <a class="btn btn-primary qq-btn" href="https://qm.qq.com/q/8u6TQbZuAE" target="_blank" rel="noopener">
+      点击链接加入群聊
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
+    </a>
   </section>
 </div>
 
@@ -1095,6 +1151,7 @@ footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0
         <a href="#clients">客户端对照</a>
         <a href="#trouble">排障</a>
         <a href="#download">下载</a>
+        <a href="https://qm.qq.com/q/8u6TQbZuAE" target="_blank" rel="noopener">Q 群</a>
       </nav>
     </div>
     <div class="foot-meta">
