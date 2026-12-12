@@ -558,6 +558,37 @@ tbody td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
   .qq-btn{margin-left:0;width:100%;justify-content:center}
 }
 
+/* ================= 使用规范 / 免责说明 ================= */
+.terms{
+  position:relative;margin-top:22px;padding:28px 30px;border-radius:20px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);
+  background:
+    radial-gradient(120% 140% at 100% 0%,rgba(53,213,158,.09),transparent 58%),
+    linear-gradient(180deg,rgba(13,21,18,.9),rgba(7,11,10,.94));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 34px 64px -54px rgba(0,0,0,1);
+}
+.terms-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.terms-hd .no{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--acc);padding-bottom:2px}
+.terms-hd h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.terms-hd p{margin-left:auto;font-size:11.8px;color:var(--dim);letter-spacing:.02em}
+.terms-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.tcol h4{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--acc-soft);margin-bottom:13px;letter-spacing:.03em}
+.tcol h4 i{display:block;width:6px;height:6px;border-radius:2px;background:var(--acc);box-shadow:0 0 10px rgba(53,213,158,.8)}
+.tcol ol{list-style:none;counter-reset:t;display:grid;gap:9px}
+.tcol li{counter-increment:t;position:relative;padding-left:26px;font-size:12.4px;color:var(--muted);line-height:1.8}
+.tcol li::before{content:counter(t,decimal-leading-zero);position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.4px;color:var(--acc);opacity:.8}
+.tcol li b{color:#d7f5e8;font-weight:600}
+.agree-bar{margin-top:24px;padding-top:20px;border-top:1px dashed rgba(182,243,218,.16);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.agree-bar .code-lb{font-size:11.5px;color:var(--dim);letter-spacing:.08em}
+.agree-bar .code{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#04150d;font-weight:700;padding:4px 10px;border-radius:7px;background:linear-gradient(100deg,#dcfff1,#63e6bb);box-shadow:0 10px 22px -16px rgba(53,213,158,1)}
+.agree-bar p{flex:1 1 320px;min-width:260px;font-size:12.2px;color:var(--muted);line-height:1.85}
+.agree-bar p b{color:var(--acc-soft);font-weight:600}
+@media(max-width:760px){
+  .terms{padding:22px 18px}
+  .terms-grid{grid-template-columns:1fr;gap:22px}
+  .terms-hd p{margin-left:0;flex-basis:100%}
+}
+
 /* ================= Footer ================= */
 footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0 44px;position:relative}
 .foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
@@ -704,7 +735,7 @@ footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0
     </p>
 
     <div class="hero-actions">
-      <a class="btn btn-primary" href="https://share.feijipan.com/s/TogkX7LC?code=YHFX" target="_blank" rel="noopener">
+      <a class="btn btn-primary" href="https://share.feijipan.com/s/G4gkqjYA?code=YHFX" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
         免费下载
       </a>
@@ -1099,7 +1130,7 @@ footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0
       <h2>免费下载，装完就生效</h2>
       <p>不卖卡密、不做会员，下载即完整功能。装之前建议先看三步上手，装完记得重启客户端再发激活词。</p>
       <div class="dl-actions">
-        <a class="btn btn-primary" href="https://share.feijipan.com/s/TogkX7LC?code=YHFX" target="_blank" rel="noopener">
+        <a class="btn btn-primary" href="https://share.feijipan.com/s/G4gkqjYA?code=YHFX" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
           立即下载
         </a>
@@ -1114,6 +1145,7 @@ footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0
       <div class="row"><span>运行平台</span><b>Windows 10/11 x64</b></div>
       <div class="row"><span>安装包</span><b>124 MB</b></div>
       <div class="row"><span>激活词</span><b>奕涵</b></div>
+      <div class="row"><span>激活码</span><b>YH-MFFXPJQD</b></div>
       <div class="row"><span>站点</span><b>YH-工具分享</b></div>
     </div>
   </section>
@@ -1130,6 +1162,39 @@ footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0
       点击链接加入群聊
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
     </a>
+  </section>
+
+  <section class="terms reveal" id="terms">
+    <div class="terms-hd">
+      <span class="no">TERMS · DISCLAIMER</span>
+      <h3>使用规范与免责说明</h3>
+      <p>下载即表示你已阅读并同意以下全部条款</p>
+    </div>
+    <div class="terms-grid">
+      <div class="tcol">
+        <h4><i></i>使用规范</h4>
+        <ol>
+          <li><b>仅限个人合法使用。</b>本工具仅用于个人学习、研究与日常效率提升，不得用于任何违法违规用途。</li>
+          <li><b>禁止攻击与破坏。</b>不得用于入侵、破解他人系统、窃取数据、诈骗、传播违法有害信息等行为。</li>
+          <li><b>遵守平台规则。</b>不得用于绕过平台安全机制、批量注册、刷量、生成虚假信息；不得违反所用 AI 平台的服务条款。</li>
+          <li><b>禁止转售倒卖。</b>不得转售、二次打包收费，或冒用官方名义代装、代激活。激活码为公开分享码，仅限本人使用。</li>
+        </ol>
+      </div>
+      <div class="tcol">
+        <h4><i></i>免责说明</h4>
+        <ol>
+          <li><b>按现状提供。</b>不承诺绝对无错误，也不承诺适配所有客户端版本；平台策略调整可能导致提示词被拦截或失效，各平台更新节奏不一。</li>
+          <li><b>风险自担。</b>配置写入前会自动备份，仍建议自行备份重要文件；误操作、卸载重装导致的数据丢失需自行承担。</li>
+          <li><b>账号风险。</b>使用本工具可能触发个别平台的风控或账号异常，风险由使用者自行判断并承担。</li>
+          <li><b>责任边界。</b>因违规、违法使用产生的一切后果与法律责任，由使用者本人承担，与作者及本站无关。</li>
+        </ol>
+      </div>
+    </div>
+    <div class="agree-bar">
+      <span class="code-lb">激活码</span>
+      <span class="code">YH-MFFXPJQD</span>
+      <p>下载、安装或使用本工具，即表示你已完整阅读并同意上述《使用规范与免责说明》，承诺仅将本工具用于<b>合法合规</b>用途。如果你同意，表示接受以上全部条款；如不同意，请立即停止使用并删除已安装文件。</p>
+    </div>
   </section>
 </div>
 
@@ -1151,6 +1216,7 @@ footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0
         <a href="#clients">客户端对照</a>
         <a href="#trouble">排障</a>
         <a href="#download">下载</a>
+        <a href="#terms">规范</a>
         <a href="https://qm.qq.com/q/8u6TQbZuAE" target="_blank" rel="noopener">Q 群</a>
       </nav>
     </div>
