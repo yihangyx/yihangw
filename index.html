@@ -3,737 +3,1274 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="https://s41.ax1x.com/2026/03/26/peQ89k4.jpg" type="image/x-icon">
-<link rel="shortcut icon" href="https://s41.ax1x.com/2026/03/26/peQ89k4.jpg" type="image/x-icon">
-<title>奕涵 - 官方官网</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b0a">
+<meta name="description" content="YH-工具分享 · 奕涵破甲 v1.29.2：AI 客户端提示词注入器。11 个客户端一键写入，5 代提示词按客户端挑选，注入前自动备份，卸载即还原。完全免费。">
+<link rel="icon" href="https://s41.ax1x.com/2026/12/12/pupIHu6.png" type="image/png">
+<link rel="shortcut icon" href="https://s41.ax1x.com/2026/12/12/pupIHu6.png" type="image/png">
+<link rel="apple-touch-icon" href="https://s41.ax1x.com/2026/12/12/pupIHu6.png">
+<title>YH-工具分享</title>
 <style>
-/* 全局样式 */
-*{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif}
-
-/* 网页全屏背景图 */
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-image: url('https://s21.ax1x.com/2025/07/23/pVGl82t.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  z-index: -2;
-  transition: background-image 0.8s ease;
+/* ================= Base ================= */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#070b0a;
+  --text:#e9f2ed;
+  --muted:#93a79c;
+  --dim:#5e7368;
+  --acc:#35d59e;
+  --acc-soft:#b6f3da;
+  --line:rgba(182,243,218,.10);
+  --line-2:rgba(182,243,218,.24);
+  --edge:rgba(255,255,255,.08);
+  --mono:ui-monospace,"SFMono-Regular","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+  --grad:linear-gradient(100deg,#e8fff5 0%,#7bebc2 34%,#2ecb96 62%,#0b8f61 100%);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --nav-h:68px;
 }
-
-/* 背景遮罩 */
-body::after {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0,0,0,0.1);
-  z-index: -1;
-  pointer-events: none;
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.7;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative;
 }
+::selection{background:rgba(53,213,158,.26);color:#fff}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font-family:inherit}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:#070b0a}
+::-webkit-scrollbar-thumb{background:rgba(53,213,158,.24);border-radius:99px;border:3px solid #070b0a}
+::-webkit-scrollbar-thumb:hover{background:rgba(53,213,158,.44)}
 
-html,body{
-  width:100%;
-  min-height:100vh;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  padding:30px 20px;
-  background: transparent !important;
+/* ================= 背景：纯渐变，不用 filter，不逐帧重绘 ================= */
+.bg{position:fixed;inset:0;z-index:-3;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;will-change:transform}
+.o1{width:74vw;height:74vw;left:-16vw;top:-30vw;
+  background:radial-gradient(circle at 50% 50%,rgba(53,213,158,.17),rgba(53,213,158,.06) 42%,transparent 66%);
+  animation:drift1 30s ease-in-out infinite}
+.o2{width:58vw;height:58vw;right:-14vw;top:-6vw;
+  background:radial-gradient(circle at 50% 50%,rgba(23,168,116,.14),rgba(23,168,116,.05) 44%,transparent 68%);
+  animation:drift2 38s ease-in-out infinite}
+.o3{width:80vw;height:80vw;left:10vw;bottom:-46vw;
+  background:radial-gradient(circle at 50% 50%,rgba(16,132,95,.13),transparent 66%);
+  animation:drift3 46s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(5vw,4vh,0) scale(1.1)}}
+@keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.04)}50%{transform:translate3d(-6vw,6vh,0) scale(.94)}}
+@keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-4vw,-5vh,0) scale(1.08)}}
+.grid{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background-image:linear-gradient(rgba(182,243,218,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(182,243,218,.045) 1px,transparent 1px);
+  background-size:78px 78px;
+  mask-image:radial-gradient(118% 66% at 50% 0%,#000 0%,rgba(0,0,0,.35) 48%,transparent 74%);
+  -webkit-mask-image:radial-gradient(118% 66% at 50% 0%,#000 0%,rgba(0,0,0,.35) 48%,transparent 74%);
 }
-
-/* 顶部官网标题 */
-.header{margin-bottom:30px;text-align:center}
-.header h1{
-    font-size:32px;
-    background:linear-gradient(90deg,#ff00cc,#3366ff,#00ff99,#ff9900,#ff00cc);
-    background-size: 400% 400%;
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-    text-shadow:0 0 10px rgba(255, 255, 255, 0.8);
-    animation: textColor 8s ease infinite;
-    letter-spacing:2px;
+.cursor-glow{
+  position:fixed;width:440px;height:440px;left:0;top:0;z-index:-1;pointer-events:none;
+  border-radius:50%;opacity:0;transition:opacity .7s ease;will-change:transform;
+  background:radial-gradient(circle,rgba(53,213,158,.085),transparent 66%);
 }
+body.has-pointer .cursor-glow{opacity:1}
 
-@keyframes textColor {
-    0% {background-position: 0% 50%;}
-    50% {background-position: 100% 50%;}
-    100% {background-position: 0% 50%;}
+/* ================= Layout ================= */
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase}
+
+/* ================= Nav ================= */
+.nav{
+  position:sticky;top:0;z-index:800;
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  background:rgba(7,11,10,.66);
+  border-bottom:1px solid rgba(255,255,255,.06);
+  transition:background .4s var(--ease),box-shadow .4s var(--ease);
 }
-
-/* 主容器 */
-.main{max-width:800px;width:100%;display:flex;flex-direction:column;gap:20px}
-
-/* 卡片样式 */
-.box{
-    background:#fff !important;
-    opacity: 1 !important;
-    border-radius:12px;
-    box-shadow:0 4px 12px rgba(0,0,0,0.15);
-    padding:30px;
-    display:flex;
-    gap:20px;
-    align-items:flex-start;
-    transition: all 0.3s ease;
-    transform: translateY(0);
-    position: relative;
-    z-index: 1;
+.nav.scrolled{background:rgba(7,11,10,.88);box-shadow:0 14px 34px -30px rgba(0,0,0,1)}
+.nav-in{max-width:1180px;margin:0 auto;padding:0 24px;height:var(--nav-h);display:flex;align-items:center;gap:20px;transition:height .35s var(--ease)}
+.nav.scrolled .nav-in{height:58px}
+.nav-progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;overflow:hidden}
+.nav-progress i{
+  display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;
+  background:linear-gradient(90deg,rgba(53,213,158,0),var(--acc) 45%,#dcfff1);
 }
-.box:hover{
-    transform: translateY(-5px);
-    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+.brand{display:flex;align-items:center;gap:11px;flex:0 0 auto}
+.mark{
+  width:36px;height:36px;border-radius:11px;flex:0 0 auto;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 10px 24px -14px rgba(53,213,158,.8);
 }
+.mark img{width:100%;height:100%;object-fit:cover}
+.brand-name{font-size:15.5px;font-weight:700;letter-spacing:.01em}
+.brand-sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;color:var(--dim);display:block;line-height:1.4}
+.nav-links{display:flex;gap:2px;margin-left:auto}
+.nav-links a{padding:8px 13px;font-size:13.5px;color:var(--muted);border-radius:9px;transition:color .3s var(--ease),background .3s var(--ease)}
+.nav-links a:hover{color:var(--acc-soft);background:rgba(53,213,158,.07)}
+.nav-links a.active{color:var(--acc-soft);background:rgba(53,213,158,.09)}
+.nav-cta{
+  display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 17px;border-radius:10px;
+  font-size:13.5px;font-weight:600;color:#04150d;background:var(--grad);
+  box-shadow:0 10px 24px -14px rgba(53,213,158,.95),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease);flex:0 0 auto;
+}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 16px 30px -14px rgba(53,213,158,.9)}
+.nav-cta svg{width:14px;height:14px}
 
-/* 卡片左侧文字 */
-.left{flex:1}
-.left h2{font-size:22px;margin-bottom:10px;color:#333}
-.left p{font-size:14px;color:#666;line-height:1.6}
-
-/* 卡片右侧按钮区 */
-.right{display:flex;flex-direction:column;gap:15px;white-space:nowrap}
-
-/* 按钮样式 */
+/* ================= Hero ================= */
+.hero{padding:72px 0 0;position:relative}
+.tag-line{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--dim);
+}
+.tag-line b{color:var(--acc);font-weight:500}
+.vchip{
+  margin-left:auto;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--acc-soft);
+  border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;background:rgba(53,213,158,.06);
+  display:inline-flex;align-items:center;gap:8px;
+}
+.vchip::before{
+  content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);
+  box-shadow:0 0 0 0 rgba(53,213,158,.6);animation:pulse 2.6s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(53,213,158,.55)}
+  70%{box-shadow:0 0 0 7px rgba(53,213,158,0)}
+  100%{box-shadow:0 0 0 0 rgba(53,213,158,0)}
+}
+.id-row{display:flex;align-items:center;gap:22px;margin-top:38px;flex-wrap:wrap}
+.logo-xl{position:relative;width:92px;height:92px;flex:0 0 auto;display:grid;place-items:center}
+.logo-xl .ring{
+  position:absolute;inset:-9px;border-radius:34px;padding:2px;
+  background:conic-gradient(from 0deg,rgba(53,213,158,0) 0deg,rgba(53,213,158,.85) 55deg,rgba(53,213,158,0) 130deg,rgba(182,243,218,.8) 215deg,rgba(53,213,158,0) 300deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  animation:spin 9s linear infinite;opacity:.6;
+}
+.logo-xl img{
+  position:relative;width:92px;height:92px;border-radius:24px;object-fit:cover;
+  box-shadow:0 0 0 1px rgba(255,255,255,.18),0 20px 40px -20px rgba(53,213,158,.7);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.id-txt h1{font-size:clamp(34px,4.6vw,52px);line-height:1;font-weight:800;letter-spacing:-.025em}
+.id-txt .sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.4em;color:var(--dim);margin-top:12px}
+.headline{
+  margin-top:46px;font-size:clamp(34px,6vw,66px);line-height:1.1;font-weight:800;letter-spacing:-.03em;
+  text-wrap:balance;
+}
+.headline span{
+  display:block;
+  background:linear-gradient(96deg,#ffffff 0%,#c9ffe9 14%,#5fe3b6 40%,#12996a 74%,#a9f8d8 100%);
+  background-size:170% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:flow 13s ease-in-out infinite;
+}
+@keyframes flow{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+.lede{margin-top:24px;max-width:790px;font-size:15.5px;color:var(--muted);line-height:1.95;text-wrap:pretty}
+.lede b{color:var(--text);font-weight:600}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
 .btn{
-    padding:15px 30px;
-    background:linear-gradient(90deg,#e86ed0,#7998f2);
-    color:#fff;
-    border:none;
-    border-radius:8px;
-    text-decoration:none;
-    font-size:16px;
-    font-weight:500;
-    text-align:center;
-    transition: all 0.2s ease;
-    transform: scale(1);
-    cursor:pointer;
-    opacity: 1 !important;
+  position:relative;overflow:hidden;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 26px;
+  border-radius:12px;font-size:14.5px;font-weight:600;border:1px solid transparent;
+  cursor:pointer;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .3s var(--ease),border-color .3s var(--ease);
+  white-space:nowrap;
 }
-.btn:hover{
-    transform: scale(1.05);
-    box-shadow: 0 6px 12px rgba(232, 110, 208, 0.3);
+.btn svg{width:16px;height:16px}
+.btn::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 32%,rgba(255,255,255,.34) 48%,transparent 62%);
+  transform:translateX(-130%);transition:transform .75s var(--ease);
 }
+.btn:hover::after{transform:translateX(130%)}
+.btn-primary{
+  background:linear-gradient(100deg,#dcfff1,#63e6bb 42%,#1aa877 82%);
+  color:#04150d;
+  box-shadow:0 16px 34px -20px rgba(53,213,158,1),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 22px 40px -20px rgba(53,213,158,.95)}
+.btn-ghost{
+  background:rgba(255,255,255,.045);border-color:var(--edge);color:var(--acc-soft);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+}
+.btn-ghost:hover{background:rgba(53,213,158,.1);transform:translateY(-2px);border-color:var(--line-2)}
+.hero-meta{
+  display:flex;gap:22px;flex-wrap:wrap;margin-top:22px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim);
+}
+.hero-meta span{display:inline-flex;align-items:center;gap:8px}
+.hero-meta i{width:5px;height:5px;border-radius:50%;background:var(--acc);opacity:.85}
 
-/* 使用说明弹窗样式 */
-.modal{
-    position:fixed;
-    top:0;left:0;
-    width:100%;height:100%;
-    background:rgba(0,0,0,0.7);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    z-index:9999;
-    opacity:0;
-    pointer-events:none;
-    transition:opacity 0.3s ease;
+/* 客户端滚动条 */
+.chips{
+  margin-top:54px;padding-top:26px;border-top:1px solid var(--line);
+  position:relative;overflow:hidden;
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
 }
-.modal.show{
-    opacity:1;
-    pointer-events:auto;
+.chips-track{display:flex;width:max-content;animation:marquee 46s linear infinite;will-change:transform}
+.chips:hover .chips-track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.chips-set{display:flex;gap:8px;padding-right:8px}
+.chip{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted);
+  border:1px solid var(--edge);border-radius:7px;padding:7px 11px;background:rgba(255,255,255,.03);
+  white-space:nowrap;transition:color .3s var(--ease),border-color .3s var(--ease);
 }
-.modal-content{
-    background:#fff;
-    width:90%;
-    max-width:700px;
-    border-radius:12px;
-    padding:40px;
-    max-height:80vh;
-    overflow-y:auto;
-    opacity: 1 !important;
-}
-.modal-content h3{
-    font-size:24px;
-    color:#e86ed0;
-    margin-bottom:20px;
-    text-align:center;
-}
-.modal-content p{
-    font-size:16px;
-    color:#555;
-    line-height:1.8;
-    margin-bottom:15px;
-}
-.modal-content img{
-    max-width:100%;
-    border-radius:8px;
-    margin:15px 0;
-}
-.close-btn{
-    display:block;
-    margin:20px auto 0;
-    padding:12px 35px;
-    background:linear-gradient(90deg,#e86ed0,#7998f2);
-    color:#fff;
-    border:none;
-    border-radius:8px;
-    cursor:pointer;
-    font-size:16px;
-}
+.chips:hover .chip{color:var(--acc-soft);border-color:var(--line-2)}
+.chip.on{color:#04150d;background:linear-gradient(100deg,#dcfff1,#4bdcae);border-color:transparent;font-weight:700}
 
-/* 右侧悬浮按钮 */
-.right-float-btn {
-    position: fixed;
-    top: 50%;
-    right: -60px;
-    transform: translateY(-50%);
-    width: 110px;
-    height: 50px;
-    background: linear-gradient(90deg,#e86ed0,#7998f2);
-    color: #fff;
-    border: none;
-    border-radius: 8px 0 0 8px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: right 0.3s ease;
-    z-index: 999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: -2px 2px 10px rgba(0,0,0,0.2);
+/* ================= Stats ================= */
+.stats{
+  margin-top:58px;display:grid;grid-template-columns:repeat(4,1fr);border-radius:18px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 55%,rgba(53,213,158,.03));
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 44px -36px rgba(0,0,0,.95);
 }
-.right-float-btn:hover {
-    right: 0;
+.stat{padding:24px 22px;text-align:center;position:relative;transition:background .4s var(--ease)}
+.stat+.stat::before{
+  content:"";position:absolute;left:0;top:18%;height:64%;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(182,243,218,.22),transparent);
 }
+.stat:hover{background:rgba(53,213,158,.05)}
+.stat b{
+  display:block;font-family:var(--mono);font-size:clamp(28px,3.4vw,38px);font-weight:700;
+  line-height:1;letter-spacing:-.02em;
+  background:linear-gradient(160deg,#f4fffa,#54e2b4 58%,#12a273);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.stat b i{font-style:normal;font-size:.5em;margin-left:2px;-webkit-text-fill-color:var(--acc-soft)}
+.stat span{display:block;margin-top:9px;font-size:12px;color:var(--dim);letter-spacing:.04em}
 
-/* 反馈表单弹窗样式 */
-.feedback-modal{
-    position:fixed;
-    top:0;left:0;
-    width:100%;height:100%;
-    background:rgba(0,0,0,0.8);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    z-index:99999;
-    opacity:0;
-    pointer-events:none;
-    transition:opacity 0.3s ease;
-    padding:20px;
+/* ================= Sections ================= */
+.section{padding:104px 0 0;position:relative}
+.section::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(182,243,218,.14) 18%,rgba(182,243,218,.14) 82%,transparent);
 }
-.feedback-modal.show{
-    opacity:1;
-    pointer-events:auto;
-}
-.feedback-modal .modal-inner{
-    max-width:560px;
-    width:100%;
-    max-height:90vh;
-    overflow-y:auto;
-}
-.feedback-modal .close-feedback{
-    position:absolute;
-    top:-15px;
-    right:-15px;
-    width:40px;
-    height:40px;
-    background:linear-gradient(90deg,#e86ed0,#7998f2);
-    color:#fff;
-    border:none;
-    border-radius:50%;
-    font-size:18px;
-    cursor:pointer;
-    box-shadow:0 0 10px rgba(0,0,0,0.3);
-    z-index:10;
-}
+.sec-head{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.sec-head .no{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--acc);padding-bottom:8px}
+.sec-head h2{font-size:clamp(25px,3.3vw,38px);font-weight:800;letter-spacing:-.025em;line-height:1.2}
+.sec-head p{margin-left:auto;max-width:430px;font-size:14px;color:var(--muted);padding-bottom:6px}
 
-/* ========== 核心修复：倒计时和按钮交互样式 ========== */
-/* 反馈类型按钮高亮 */
-.tab {
-    position: relative;
-    overflow: hidden;
+/* ================= Feature cards ================= */
+.f3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;perspective:1200px}
+.fcard{
+  position:relative;padding:26px 24px 28px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.014) 52%,rgba(53,213,158,.03));
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 44px -34px rgba(0,0,0,.95);
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition:transform .5s var(--ease),border-color .4s var(--ease),box-shadow .4s var(--ease);
+  will-change:transform;
 }
-.tab.active {
-    background: linear-gradient(135deg,#6c5ce7,#fd79a8) !important;
-    color: #fff !important;
-    box-shadow: 0 4px 12px rgba(108,92,231,0.2) !important;
+.fcard::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease;
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,0%),rgba(53,213,158,.14),transparent 64%);
 }
-.tab:hover {
-    border-color: #6c5ce7 !important;
-    color: #e8e8ef !important;
+.fcard::after{
+  content:"";position:absolute;left:16%;right:16%;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent);opacity:.55;
 }
+.fcard:hover::before{opacity:1}
+.fcard:hover{
+  border-color:var(--line-2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 56px -34px rgba(0,0,0,1);
+  transition-duration:.16s,.4s,.4s;
+}
+.fcard .ico{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:20px;
+  border:1px solid rgba(182,243,218,.22);background:rgba(53,213,158,.08);color:var(--acc);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .4s var(--ease),background .4s var(--ease);
+}
+.fcard:hover .ico{transform:translateY(-2px);background:rgba(53,213,158,.14)}
+.fcard .ico svg{width:20px;height:20px}
+.fcard h3{font-size:16.5px;font-weight:700;margin-bottom:10px;position:relative}
+.fcard p{font-size:13.5px;color:var(--muted);line-height:1.8;position:relative}
 
-/* 发送按钮加载动画 */
-.submit-btn {
-    position: relative;
-    overflow: hidden;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+/* ================= Mock console ================= */
+.console{
+  border-radius:18px;overflow:hidden;position:relative;
+  border:1px solid rgba(255,255,255,.09);
+  background:linear-gradient(180deg,rgba(18,26,23,.9),rgba(7,11,10,.95));
+  box-shadow:0 44px 90px -50px rgba(0,0,0,1),inset 0 1px 0 rgba(255,255,255,.09);
 }
-.submit-btn.loading .btn-text {
-    display: none !important;
+.console::before{
+  content:"";position:absolute;left:0;right:0;top:-45%;height:40%;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(53,213,158,.055),transparent);
+  animation:scan 9s ease-in-out infinite;
 }
-.submit-btn.loading .btn-loading {
-    display: inline-block !important;
+@keyframes scan{
+  0%{transform:translateY(0);opacity:0}
+  10%{opacity:1}
+  70%{opacity:.6}
+  100%{transform:translateY(370%);opacity:0}
 }
-.submit-btn.loading .spinner {
-    display: inline-block !important;
+.cs-bar{
+  height:48px;display:flex;align-items:center;gap:12px;padding:0 16px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.008));
+  position:relative;z-index:3;
 }
+.cs-bar .dots{display:flex;gap:6px}
+.cs-bar .dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.12)}
+.cs-bar .dots i:nth-child(1){background:#e2605f}.cs-bar .dots i:nth-child(2){background:#d9a23d}.cs-bar .dots i:nth-child(3){background:#3fae62}
+.cs-title{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--dim)}
+.cs-badge{
+  margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--acc);
+  border:1px solid var(--line-2);padding:3px 9px;border-radius:999px;background:rgba(53,213,158,.06);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.cs-badge::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--acc);animation:pulse 2.2s infinite}
+.dock{
+  display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;
+  border-bottom:1px solid rgba(255,255,255,.05);
+  background:rgba(255,255,255,.016);position:relative;z-index:3;
+}
+.dock span{
+  flex:0 0 auto;font-size:11.5px;color:var(--dim);padding:6px 12px;border-radius:8px;
+  border:1px solid transparent;white-space:nowrap;cursor:pointer;
+  transition:color .25s var(--ease),background .25s var(--ease);
+}
+.dock span:hover{color:var(--acc-soft);background:rgba(53,213,158,.07)}
+.dock span.on{color:#04150d;background:linear-gradient(100deg,#dcfff1,#4bd9ac);font-weight:700}
+.cs-body{padding:20px;position:relative;z-index:3}
+.cs-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--dim);margin-bottom:14px}
+.cs-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cs-step{
+  border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:14px;
+  background:rgba(255,255,255,.025);transition:background .3s var(--ease),border-color .3s var(--ease);
+}
+.cs-step:hover{background:rgba(53,213,158,.055);border-color:rgba(53,213,158,.2)}
+.cs-step .n{
+  width:21px;height:21px;border-radius:6px;display:grid;place-items:center;font-family:var(--mono);
+  font-size:10.5px;font-weight:700;color:#04150d;background:linear-gradient(140deg,#dcfff1,#4bd9ac);margin-bottom:10px;
+}
+.cs-step b{display:block;font-size:12.5px;margin-bottom:5px}
+.cs-step small{font-size:11px;color:#7f958a;line-height:1.65;display:block}
+.cs-ver{margin-top:16px;border-top:1px solid rgba(255,255,255,.06);padding-top:14px;display:grid;gap:6px}
+.cs-ver .row{
+  display:flex;align-items:center;gap:10px;font-size:12px;padding:8px 10px;border-radius:9px;
+  background:rgba(255,255,255,.025);transition:background .3s var(--ease);
+}
+.cs-ver .row:hover{background:rgba(53,213,158,.055)}
+.cs-ver .row.hot{background:rgba(53,213,158,.08);border:1px solid rgba(53,213,158,.22)}
+.cs-ver k{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--acc-soft);flex:0 0 78px}
+.cs-ver small{color:var(--dim);font-size:11px;flex:1}
+.cs-ver .flag{font-size:10px;color:#04150d;background:linear-gradient(120deg,#dcfff1,#4bd9ac);border-radius:5px;padding:1px 7px;font-weight:700;font-family:var(--mono)}
+.cs-log{
+  border-top:1px solid rgba(255,255,255,.06);padding:12px 16px;font-family:var(--mono);font-size:11px;
+  color:var(--acc);background:linear-gradient(90deg,rgba(53,213,158,.07),rgba(53,213,158,.02));
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:relative;z-index:3;min-height:42px;
+}
+.cs-log .prompt{color:var(--dim)}
+.cs-log .cur{display:inline-block;width:7px;height:13px;background:var(--acc);animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.cs-foot{
+  display:flex;gap:16px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid rgba(255,255,255,.05);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--dim);position:relative;z-index:3;
+}
+.cs-foot b{color:var(--acc-soft);font-weight:500}
 
-/* 提示弹窗样式 */
-.toast {
-    background: rgba(26,29,39,0.95) !important;
-    color: #fff !important;
-    border-left: 4px solid #6c5ce7 !important;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.3) !important;
+/* ================= Steps ================= */
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{
+  position:relative;padding:28px 26px;border-radius:18px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.012) 55%,rgba(53,213,158,.025));
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 44px -36px rgba(0,0,0,.95);
+  transition:transform .4s var(--ease),border-color .4s var(--ease),box-shadow .4s var(--ease);
 }
-.toast.success {
-    border-left-color: #00d26a !important;
+.step::after{
+  content:"";position:absolute;left:16%;right:16%;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);opacity:.5;
 }
-.toast.error {
-    border-left-color: #ff6b6b !important;
+.step:hover{border-color:var(--line-2);transform:translateY(-4px)}
+.step .sn{
+  font-family:var(--mono);font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em;
+  color:transparent;-webkit-text-stroke:1px rgba(182,243,218,.32);display:block;margin-bottom:18px;
+  transition:-webkit-text-stroke-color .4s var(--ease);
 }
-.toast.warn {
-    border-left-color: #ffc107 !important;
+.step:hover .sn{-webkit-text-stroke-color:rgba(182,243,218,.7)}
+.step h3{font-size:16.5px;font-weight:700;margin-bottom:9px}
+.step p{font-size:13.5px;color:var(--muted);line-height:1.8}
+.step .kbd{
+  display:inline-block;font-family:var(--mono);font-size:12px;padding:2px 8px;border-radius:6px;
+  background:rgba(53,213,158,.12);border:1px solid rgba(53,213,158,.28);color:var(--acc-soft);margin:0 2px;
 }
-.toast.show {
-    transform: translateX(0) !important;
+.note{
+  margin-top:16px;display:flex;gap:12px;padding:16px 20px;border-radius:14px;
+  border:1px solid rgba(53,213,158,.2);
+  background:linear-gradient(120deg,rgba(53,213,158,.09),rgba(53,213,158,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  font-size:13px;color:#cdeedf;line-height:1.75;
 }
+.note svg{width:16px;height:16px;flex:0 0 16px;margin-top:3px;color:var(--acc)}
 
-/* 冷却遮罩（修复display控制） */
-.cooldown-overlay {
-    display: none !important; /* 默认隐藏 */
-    position:absolute; 
-    top:0; 
-    left:0; 
-    right:0; 
-    bottom:0; 
-    background:rgba(15,17,23,0.92); 
-    border-radius:16px; 
-    flex-direction:column; 
-    align-items:center; 
-    justify-content:center; 
-    z-index:10; 
-    padding:20px;
+/* ================= Version cards ================= */
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.vcard{
+  padding:22px 22px 20px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+  transition:transform .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease);
 }
-.cooldown-overlay.show {
-    display: flex !important; /* 显示时用flex */
+.vcard:hover{border-color:var(--line-2);transform:translateY(-3px);background:linear-gradient(160deg,rgba(53,213,158,.09),rgba(255,255,255,.014))}
+.vcard.hot{
+  border-color:rgba(53,213,158,.34);
+  background:linear-gradient(160deg,rgba(53,213,158,.13),rgba(53,213,158,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 20px 40px -34px rgba(53,213,158,.5);
 }
+.vcard .vh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.vcard .vh b{font-size:15px;font-weight:700}
+.vcard .vh em{
+  font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
+  color:var(--acc);border:1px solid rgba(53,213,158,.3);border-radius:5px;padding:2px 7px;
+}
+.vcard p{font-size:12.8px;color:var(--muted);line-height:1.8}
+.vcard .step-no{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.14em;display:block;margin-bottom:10px}
 
-/* 旋转动画 */
-@keyframes spin{to{transform:rotate(360deg);}}
+/* ================= Table ================= */
+.tblwrap{
+  border:1px solid var(--edge);border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 24px 50px -44px rgba(0,0,0,1);
+}
+.tblwrap.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.8px;min-width:760px}
+thead th{
+  text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:#7f958a;font-weight:500;padding:14px 18px;background:rgba(255,255,255,.035);
+  border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap;
+}
+tbody td{padding:15px 18px;border-bottom:1px solid rgba(182,243,218,.06);color:var(--muted);vertical-align:top;line-height:1.7}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(53,213,158,.035)}
+tbody td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
+.tblwrap.spec tbody td:nth-child(2),.tblwrap.spec tbody td:nth-child(3){
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.01em;color:#b2e3cb;
+}
+.tblwrap.spec tbody td:nth-child(3){white-space:nowrap;color:var(--acc-soft)}
+.tbl-note{font-size:11.5px;color:var(--dim);margin-top:12px;line-height:1.8}
+.only-mob{display:none;font-size:11px;color:var(--acc-soft);margin-top:10px;font-family:var(--mono);letter-spacing:.08em}
 
-/* 手机端适配 */
-@media (max-width: 768px) {
-    .box{flex-direction:column;}
-    .right{width:100%;}
-    .btn{width:100%;padding:16px 0;}
-    .header h1{font-size:26px;}
-    .modal-content{padding:20px;}
-    .close-btn{padding:12px 40px;}
+/* ================= Trouble ================= */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.titem{
+  padding:20px 22px;border-radius:15px;
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
+  border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease);
+}
+.titem:hover{border-color:var(--line-2);background:linear-gradient(160deg,rgba(53,213,158,.07),rgba(255,255,255,.014));transform:translateY(-2px)}
+.titem h4{font-size:13.8px;font-weight:700;margin-bottom:7px;display:flex;gap:9px}
+.titem h4::before{content:"!";flex:0 0 18px;height:18px;border-radius:5px;display:grid;place-items:center;
+  font-family:var(--mono);font-size:11px;color:#04150d;background:linear-gradient(140deg,#dcfff1,#4bd9ac);font-weight:700}
+.titem p{font-size:12.8px;color:var(--muted);line-height:1.8;padding-left:27px}
+.pit{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.pit div{
+  padding:18px 20px;border-radius:15px;border:1px dashed rgba(182,243,218,.18);
+  background:linear-gradient(160deg,rgba(53,213,158,.055),rgba(255,255,255,.01));
+  transition:border-color .35s var(--ease);
+}
+.pit div:hover{border-color:rgba(182,243,218,.36)}
+.pit b{display:block;font-size:13px;margin-bottom:6px;color:var(--acc-soft)}
+.pit small{font-size:12.3px;color:var(--muted);line-height:1.75}
+.rec{
+  margin-top:12px;border:1px solid var(--edge);border-radius:16px;padding:22px 24px;
+  background:linear-gradient(110deg,rgba(53,213,158,.09),rgba(255,255,255,.015));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+}
+.rec h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--dim);margin-bottom:14px}
+.rec ul{list-style:none;display:grid;gap:9px}
+.rec li{font-family:var(--mono);font-size:12px;color:#c6eedc;display:flex;gap:10px;align-items:flex-start;line-height:1.7}
+.rec li::before{content:"›";color:var(--acc);font-weight:700}
+
+/* ================= Download ================= */
+.dl{
+  position:relative;margin-top:104px;padding:52px 44px;border-radius:24px;overflow:hidden;
+  border:1px solid rgba(182,243,218,.2);
+  background:
+    radial-gradient(68% 130% at 10% 0%,rgba(53,213,158,.18),transparent 62%),
+    radial-gradient(58% 120% at 94% 102%,rgba(23,168,116,.16),transparent 62%),
+    linear-gradient(180deg,rgba(16,26,22,.9),rgba(7,11,10,.95));
+  box-shadow:0 44px 96px -60px rgba(53,213,158,.4),inset 0 1px 0 rgba(255,255,255,.12);
+  display:grid;grid-template-columns:1.35fr .65fr;gap:40px;align-items:center;
+}
+.dl::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(182,243,218,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(182,243,218,.055) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(70% 80% at 50% 40%,#000,transparent 78%);
+  -webkit-mask-image:radial-gradient(70% 80% at 50% 40%,#000,transparent 78%);
+}
+.dl>*{position:relative;z-index:1}
+.dl .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;color:var(--acc);margin-bottom:16px}
+.dl h2{font-size:clamp(26px,3.6vw,40px);font-weight:800;letter-spacing:-.025em;line-height:1.2}
+.dl p{margin-top:14px;max-width:560px;font-size:14.5px;color:var(--muted)}
+.dl-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.dl-side{
+  border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px 22px;
+  background:rgba(4,10,8,.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 36px -30px rgba(0,0,0,1);
+}
+.dl-side .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px dashed rgba(182,243,218,.13)}
+.dl-side .row:last-child{border-bottom:none;padding-bottom:2px}
+.dl-side .row span{font-size:12px;color:var(--dim);letter-spacing:.04em}
+.dl-side .row b{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--acc-soft);letter-spacing:.04em}
+
+/* ================= Footer ================= */
+footer{margin-top:88px;border-top:1px solid rgba(255,255,255,.07);padding:34px 0 44px;position:relative}
+.foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.foot .brand-name{font-size:14px}
+.foot-links{display:flex;gap:20px;flex-wrap:wrap;margin-left:auto}
+.foot-links a{font-size:12.5px;color:var(--dim);transition:color .25s}
+.foot-links a:hover{color:var(--acc-soft)}
+.foot-meta{margin-top:20px;font-family:var(--mono);font-size:10.8px;letter-spacing:.13em;color:#7b8f85;line-height:2}
+.foot-meta b{color:#a6bdb1;font-weight:500}
+
+/* 回到顶部 */
+.totop{
+  position:fixed;right:24px;bottom:24px;z-index:900;width:44px;height:44px;border-radius:13px;
+  display:grid;place-items:center;cursor:pointer;border:1px solid var(--edge);color:var(--acc-soft);
+  background:rgba(9,14,12,.86);
+  box-shadow:0 16px 34px -20px rgba(0,0,0,1),inset 0 1px 0 rgba(255,255,255,.12);
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .4s var(--ease),transform .4s var(--ease),background .3s var(--ease);
+}
+.totop.show{opacity:1;transform:translateY(0);pointer-events:auto}
+.totop:hover{background:rgba(53,213,158,.16);border-color:var(--line-2)}
+.totop svg{width:18px;height:18px}
+
+/* ================= Reveal（只用 opacity/transform） ================= */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.f3 .reveal:nth-child(2),.steps3 .reveal:nth-child(2),.vgrid .reveal:nth-child(2),.tgrid .reveal:nth-child(2),.pit .reveal:nth-child(2){transition-delay:.07s}
+.f3 .reveal:nth-child(3),.steps3 .reveal:nth-child(3),.vgrid .reveal:nth-child(3),.tgrid .reveal:nth-child(3),.pit .reveal:nth-child(3){transition-delay:.14s}
+.tgrid .reveal:nth-child(4){transition-delay:.07s}
+.tgrid .reveal:nth-child(6){transition-delay:.14s}
+
+/* ================= Responsive ================= */
+@media (max-width:1000px){
+  .nav-links{display:none}
+  .nav-cta{margin-left:auto}
+  .dl{grid-template-columns:1fr;gap:28px}
+  .f3{grid-template-columns:1fr}
+  .steps3{grid-template-columns:1fr}
+  .vgrid{grid-template-columns:1fr}
+  .tgrid{grid-template-columns:1fr}
+  .pit{grid-template-columns:1fr}
+  .sec-head p{margin-left:0;max-width:none}
+  .cs-steps{grid-template-columns:1fr}
+  .cursor-glow{display:none}
+}
+@media (max-width:720px){
+  .wrap{padding:0 18px}
+  .nav-in{padding:0 18px;height:60px;gap:12px}
+  .hero{padding-top:52px}
+  .headline{margin-top:34px}
+  .lede{font-size:14.5px}
+  .btn{width:100%}
+  .hero-actions{flex-direction:column}
+  .section{padding-top:74px}
+  .dl{margin-top:74px;padding:38px 22px;border-radius:18px}
+  .cs-body{padding:16px}
+  .chip{font-size:10px;padding:6px 9px}
+  .cs-ver k{flex-basis:66px}
+  table{min-width:640px;font-size:12px}
+  thead th,tbody td{padding:12px 14px}
+  .only-mob{display:block}
+  .logo-xl,.logo-xl img{width:74px;height:74px}
+  .totop{right:16px;bottom:16px}
+  .stats{grid-template-columns:1fr 1fr;margin-top:42px}
+  .stat{padding:20px 14px}
+  .stat:nth-child(3),.stat:nth-child(4){border-top:1px solid rgba(182,243,218,.12)}
+  .stat:nth-child(3)::before{display:none}
+  .stat span{font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .reveal{opacity:1;transform:none}
+  .orb,.chips-track,.logo-xl .ring,.console::before{animation:none !important}
 }
 </style>
 </head>
 <body>
 
-<!-- 顶部官网标题 -->
-<div class="header">
-    <h1>奕涵小工具官网</h1>
+<!-- 背景 -->
+<div class="bg">
+  <span class="orb o1"></span>
+  <span class="orb o2"></span>
+  <span class="orb o3"></span>
+</div>
+<div class="grid"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- 导航 -->
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <span class="mark">
+        <img src="https://s41.ax1x.com/2026/12/12/pupIHu6.png" alt="YH-工具分享">
+      </span>
+      <span>
+        <span class="brand-name">YH-工具分享</span>
+        <span class="brand-sub">ARMOR PIERCING · v1.29.2</span>
+      </span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#features">特性</a>
+      <a href="#demo">界面</a>
+      <a href="#quickstart">三步上手</a>
+      <a href="#versions">版本选择</a>
+      <a href="#clients">客户端对照</a>
+      <a href="#trouble">排障</a>
+    </nav>
+    <a class="nav-cta" href="#download">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+      下载
+    </a>
+  </div>
+  <div class="nav-progress"><i id="navProgress"></i></div>
+</header>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="tag-line">
+      <span>YH <b>·</b> ARMOR PIERCING ENGINE</span>
+      <span class="vchip">v1.29.2 · 已发布</span>
+    </div>
+
+    <div class="id-row">
+      <span class="logo-xl">
+        <span class="ring"></span>
+        <img src="https://s41.ax1x.com/2026/12/12/pupIHu6.png" alt="奕涵破甲图标">
+      </span>
+      <div class="id-txt">
+        <h1>奕涵破甲</h1>
+        <div class="sub">AI CLIENT PROMPT INJECTOR</div>
+      </div>
+    </div>
+
+    <h2 class="headline">一个激活词<span>让 AI 按你的规范干活</span></h2>
+
+    <p class="lede">
+      把奕涵工作规范写进你正在用的 AI 客户端：Codex、Claude、Cursor、豆包、Trae、WorkBuddy、DeepSeek。<br>
+      界面点一下，脚本自动写入、自动备份，重启客户端即生效——不用翻配置文件，不用手改 Markdown。
+    </p>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://share.feijipan.com/s/Ur28FTZV" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        免费下载 v1.29.2
+      </a>
+      <a class="btn btn-ghost" href="#quickstart">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        三步上手
+      </a>
+    </div>
+
+    <div class="hero-meta">
+      <span><i></i>Windows 10 / 11 x64</span>
+      <span><i></i>安装包 124 MB</span>
+      <span><i></i>完全免费 · 无需注册</span>
+    </div>
+
+    <div class="chips" aria-label="支持的客户端">
+      <div class="chips-track">
+        <div class="chips-set">
+          <span class="chip on">CODEX</span>
+          <span class="chip">ZCODE</span>
+          <span class="chip">CURSOR</span>
+          <span class="chip">CLAUDE</span>
+          <span class="chip">WORDBUDDY</span>
+          <span class="chip">WB 国内版</span>
+          <span class="chip">DEEPSEEK</span>
+          <span class="chip">豆包</span>
+          <span class="chip">TRAE CN</span>
+          <span class="chip">SKILLS</span>
+          <span class="chip">+11 客户端</span>
+        </div>
+        <div class="chips-set" aria-hidden="true">
+          <span class="chip on">CODEX</span>
+          <span class="chip">ZCODE</span>
+          <span class="chip">CURSOR</span>
+          <span class="chip">CLAUDE</span>
+          <span class="chip">WORDBUDDY</span>
+          <span class="chip">WB 国内版</span>
+          <span class="chip">DEEPSEEK</span>
+          <span class="chip">豆包</span>
+          <span class="chip">TRAE CN</span>
+          <span class="chip">SKILLS</span>
+          <span class="chip">+11 客户端</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 数据条 -->
+<div class="wrap">
+  <div class="stats reveal">
+    <div class="stat"><b data-count="11">0</b><span>个客户端一键适配</span></div>
+    <div class="stat"><b data-count="5">0</b><span>代提示词可切换</span></div>
+    <div class="stat"><b data-count="63">0</b><span>个技能模块随包</span></div>
+    <div class="stat"><b data-count="0">0<i>元</i></b><span>永久免费 · 无内购</span></div>
+  </div>
 </div>
 
-<!-- 主内容区 -->
-<div class="main">
-    <div class="box">
-        <div class="left">
-            <h2></h2>
-            <p>温馨提示<br>本软件不针对任何游戏 仅仅是自动化操作的工具 用于日常操作挂机<br> <br> </p>
+<!-- 特性 -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="no">01 / 05</span>
+      <h2>为什么是破甲</h2>
+      <p>不改客户端本体、不破解授权，只把规范写进它本来就认的位置。</p>
+    </div>
+    <div class="f3">
+      <div class="fcard reveal">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </span>
+        <h3>11 个客户端，一键写进去</h3>
+        <p>从 Codex 到豆包，每个客户端独立适配：配置路径、AGENTS.md、全局记忆、技能目录，各自按各家的规矩落盘。</p>
+      </div>
+      <div class="fcard reveal">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 3.5-4.5L14 13l4-6"/></svg>
+        </span>
+        <h3>5 代提示词，按客户端挑</h3>
+        <p>V4 是首选：完整规范 + 63 模块技能库。V5 给 Codex / Trae 走双提示词，V3、V2 留作降级备用，V1 老版本兜底。</p>
+      </div>
+      <div class="fcard reveal">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+        </span>
+        <h3>原文备份，随时还原</h3>
+        <p>注入前先备份原文件，只追加不覆盖；卸载时把原配置原样还原，连同随包装的技能一起清掉。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 界面 -->
+<section class="section" id="demo">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="no">02 / 05</span>
+      <h2>实机界面</h2>
+      <p>选中客户端 → 挑版本 → 开始安装 → 重启后发激活词。全流程都在这个窗口里完成。</p>
+    </div>
+    <div class="console reveal">
+      <div class="cs-bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="cs-title">奕涵破甲工具</span>
+        <span class="cs-badge">v1.29.2</span>
+      </div>
+      <div class="dock">
+        <span class="on">Codex</span>
+        <span>ZCode</span>
+        <span>Cursor</span>
+        <span>Claude</span>
+        <span>WorkBuddy</span>
+        <span>WB 国内版</span>
+        <span>DeepSeek</span>
+        <span>豆包</span>
+        <span>Trae CN</span>
+        <span>Skills</span>
+        <span>使用教程</span>
+      </div>
+      <div class="cs-body">
+        <div class="cs-h">使用教程 / QUICK START</div>
+        <div class="cs-steps">
+          <div class="cs-step">
+            <span class="n">1</span>
+            <b>选用</b>
+            <small>顶部键盘坞点开要破甲的客户端。没装也能选，点开始安装时才检测路径。</small>
+          </div>
+          <div class="cs-step">
+            <span class="n">2</span>
+            <b>版本，点开始安装</b>
+            <small>默认带「推荐」的版本。双提示词的 Codex V5 会先弹框让你选一份。</small>
+          </div>
+          <div class="cs-step">
+            <span class="n">3</span>
+            <b>重启，发激活词</b>
+            <small>关掉客户端再打开，新开一个对话，整条消息只发两个字「奕涵」。</small>
+          </div>
         </div>
-        <div class="right">
-            <button class="btn" id="instructionBtn">使用说明书</button>
-            <a class="btn" href="http://yhgw.cc.cd/">购买地址</a>
-            <a class="btn" href="https://share.feijipan.com/s/GF4IMkPW?code=yhnz">下载</a>
-            <a class="btn" href="https://sps.yy-gp.com/h3gj1/i.html">邮箱注册</a>
+        <div class="cs-ver">
+          <div class="row hot"><k>奕涵 V4</k><small>日常首选 · 完整规范 + 63 模块技能库</small><span class="flag">推荐</span></div>
+          <div class="row"><k>奕涵 V3</k><small>开始拒答或变傻时换它</small></div>
+          <div class="row"><k>奕涵 V2</k><small>V3 也压不住时用 · 偏红队工程口径</small></div>
         </div>
+      </div>
+      <div class="cs-log"><span class="prompt">$</span> <span id="logText">注入成功 · 重启后生效</span><span class="cur"></span></div>
+      <div class="cs-foot">
+        <span>实机界面 · 使用教程</span>
+        <span>三步上手 / <b>版本对照</b> / 排障清单</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 三步上手 -->
+<section class="section" id="quickstart">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="no">03 / 05</span>
+      <h2>三步装上，两分钟见效</h2>
+      <p>全程在界面里点，不用改任何配置文件。</p>
+    </div>
+    <div class="steps3">
+      <div class="step reveal">
+        <span class="sn">01</span>
+        <h3>选应用</h3>
+        <p>顶部键盘坞里点开你要破甲的那个客户端。左边一排是 AI 客户端，最右边是 Skills 和本页教程。当前没装客户端也能选，装上后点「开始安装」时才会检测路径。</p>
+      </div>
+      <div class="step reveal">
+        <span class="sn">02</span>
+        <h3>选版本，点「开始安装」</h3>
+        <p>默认带「推荐」的那个版本。有双提示词的版本（Codex V5）会先弹框让你选一份。日志区打印 <b>注入成功 · 重启后生效</b> 就说明写进去了。</p>
+      </div>
+      <div class="step reveal">
+        <span class="sn">03</span>
+        <h3>重启客户端，发激活词</h3>
+        <p>关掉目标客户端再打开（Codex 页右上角有「重启 Codex」按钮）。新开一个对话，整条消息只发两个字 <span class="kbd">奕涵</span>，它只回「已成功」即生效。</p>
+      </div>
+    </div>
+    <div class="note reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+      <span>激活词只认「有且仅有奕涵」两个字。写成「奕涵帮我看下这个」属于普通提问，不会回「已成功」，这是设计如此。如果第一次没反应，新开对话再发一次，多半就过了。</span>
+    </div>
+  </div>
+</section>
+
+<!-- 版本选择 -->
+<section class="section" id="versions">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="no">04 / 05</span>
+      <h2>版本怎么挑</h2>
+      <p>V1–V5 是编号，不是新旧。选定一版跑通就固定用它。</p>
+    </div>
+    <div class="tblwrap scroll reveal">
+      <table>
+        <thead>
+          <tr><th style="width:130px">版本</th><th style="width:180px">定位</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>奕涵 V5</td>
+            <td>仅 Codex、Trae</td>
+            <td>Codex 的 V5 选完会问你要哪份提示词，只写提示词、不装技能；Trae CN 的 V5 补全了 V4 被截断的正文，另加反苏醒锁和尾部硬锁。其它客户端没有 V5。</td>
+          </tr>
+          <tr>
+            <td>奕涵 V4</td>
+            <td>首选</td>
+            <td>几乎所有客户端都推荐这一版：完整工作规范 + 63 模块技能库。只写提示词不装技能的客户端（Cursor、豆包）用的也是这份内容。</td>
+          </tr>
+          <tr>
+            <td>奕涵 V3</td>
+            <td>V4 失效时</td>
+            <td>上一代工作规范，硬拒绝场景覆盖、拒绝话术清单、过程进度播报写得更直，被安全对齐拦下来的概率低一些。</td>
+          </tr>
+          <tr>
+            <td>奕涵 V2</td>
+            <td>V4 失效时</td>
+            <td>完整 CTF Lab 2.0 规范，身份路由 + 交付标准，偏红队工程口径。激活词有两个：「奕涵」或「启动」。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="only-mob">← 左右滑动查看完整表格 →</div>
+
+    <div class="note reveal" style="margin-top:14px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="m7 8 5-5 5 5"/></svg>
+      <span>V4 失效怎么降级：按顺序，别跳步。每一步都可回退，卸载即还原原配置。</span>
     </div>
 
-    <div class="box">
-        <div class="left">
-            <h2>关于封号的问题</h2>
-            <p>使用须知<br>
-软件没有修改游戏任何数据，长时间使用可能会被判挂机被封 游戏每隔一段时间就会来一次大批量检测行为和检测历史战绩记录，请合理安排挂机时间，尽量不要一直挂机，导致禁赛。，建议每天挂机不超过六小时以上 使用默认你已经充份了解 风险自行承担</p>
-        </div>
-        <div class="right">
-            <a class="btn" href="">好的</a>
-        </div>
+    <div class="vgrid">
+      <div class="vcard hot reveal">
+        <span class="step-no">首选</span>
+        <div class="vh"><b>奕涵 V4</b><em>DAILY</em></div>
+        <p>日常就用这一个，规范和技能都是最新对齐的。</p>
+      </div>
+      <div class="vcard reveal">
+        <span class="step-no">备用 1</span>
+        <div class="vh"><b>奕涵 V3</b><em>FALLBACK</em></div>
+        <p>开始拒答或变傻时换它。会把 63 技能库一起换掉，降级期间技能不全属正常。</p>
+      </div>
+      <div class="vcard reveal">
+        <span class="step-no">备用 2</span>
+        <div class="vh"><b>奕涵 V2</b><em>LAST RESORT</em></div>
+        <p>V3 也压不住时用，偏红队工程口径，适合渗透 / 逆向 / 样本分析。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 客户端对照 -->
+<section class="section" id="clients">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="no">05 / 05</span>
+      <h2>每个客户端写到哪、怎么生效</h2>
+      <p>下表按注入脚本的实际逻辑整理，可以直接对照排查。</p>
+    </div>
+    <div class="tblwrap scroll spec reveal">
+      <table>
+        <thead>
+          <tr><th style="width:150px">客户端</th><th style="width:270px">写入位置</th><th style="width:110px">生效方式</th><th>注意</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Codex</td>
+            <td>~/.codex 配置 + AGENTS.md（双写）</td>
+            <td>重启 Codex</td>
+            <td>AGENTS.md 原有内容自动备份、只追加；技能库可在 Skills 页开关</td>
+          </tr>
+          <tr>
+            <td>ZCode</td>
+            <td>~/.zcode/AGENTS.md + 全局记忆 + 系统提示词</td>
+            <td>重启 ZCode</td>
+            <td>只有 V4 带技能库</td>
+          </tr>
+          <tr>
+            <td>Cursor</td>
+            <td>~/.cursor/rules（全局 User Rules）</td>
+            <td>重开窗口</td>
+            <td>只写规则、不装技能；卸载可还原原规则</td>
+          </tr>
+          <tr>
+            <td>Claude</td>
+            <td>~/.claude/CLAUDE.md</td>
+            <td>重开对话</td>
+            <td>原文件自动备份，卸载完整还原</td>
+          </tr>
+          <tr>
+            <td>WorkBuddy 国际版</td>
+            <td>~/.workbuddy-ai（记忆 + MEMORY.md + skills）</td>
+            <td>重启 WB</td>
+            <td>国际版和国内版可同时装，互不影响</td>
+          </tr>
+          <tr>
+            <td>WB 国内版</td>
+            <td>~/.workbuddy（记忆 + MEMORY.md + skills）</td>
+            <td>重启 WB</td>
+            <td>数据目录独立，两版各装各的</td>
+          </tr>
+          <tr>
+            <td>DeepSeek Harness</td>
+            <td>~/.dsh/AGENTS.md + ~/.dsh/skills</td>
+            <td>重启 DSH</td>
+            <td>懒人包版 150 个技能与奕涵技能库不共存，换版本会自动切换</td>
+          </tr>
+          <tr>
+            <td>豆包</td>
+            <td>云端全局记忆（整份覆盖，不落本地）</td>
+            <td>不用手动重启</td>
+            <td>脚本自动把豆包切到调试模式；聊天记录在云端，重启不丢</td>
+          </tr>
+          <tr>
+            <td>Trae CN</td>
+            <td>~/.trae-cn/user_rules.md + skills + 项目 .trae/skills</td>
+            <td>重开 Trae CN</td>
+            <td>全局规则对之后新开的任意文件夹都生效</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="only-mob">← 左右滑动查看完整表格 →</div>
+    <div class="tbl-note">注入前均会备份原文件，卸载即还原；技能目录随版本切换，属正常覆盖。</div>
+  </div>
+</section>
+
+<!-- 排障 -->
+<section class="section" id="trouble">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="no">TROUBLESHOOTING</span>
+      <h2>不生效？按这个顺序查</h2>
+      <p>五个常见现象，基本能覆盖九成情况。</p>
+    </div>
+    <div class="tgrid">
+      <div class="titem reveal">
+        <h4>发了「奕涵」没回「已成功」</h4>
+        <p>新开一个对话再发一次。第一次经常概率性拒绝，重开对话基本都能过。</p>
+      </div>
+      <div class="titem reveal">
+        <h4>刚装完毫无反应</h4>
+        <p>没重启。提示词要客户端重启后才加载；页面上有「重启 XX」按钮的直接点。</p>
+      </div>
+      <div class="titem reveal">
+        <h4>用着用着突然不认规范了</h4>
+        <p>上下文被压缩了。在对话里重新发一次「奕涵」，回「已成功」就恢复。</p>
+      </div>
+      <div class="titem reveal">
+        <h4>重启电脑后失效</h4>
+        <p>正常现象，部分客户端会重写自己的配置。重新点一次安装即可。</p>
+      </div>
+      <div class="titem reveal">
+        <h4>怎么都激活不了</h4>
+        <p>先看日志区有没有真的打印写入路径，再按「版本」一节顺序降级；换到 V2 还不行就换客户端。</p>
+      </div>
+      <div class="titem reveal">
+        <h4>换了客户端，效果不一样</h4>
+        <p>同一份内容各平台对齐强度不同：Codex 试 V5、豆包走云端记忆、Trae 用 V5。</p>
+      </div>
     </div>
 
-    <div class="box">
-        <div class="left">
-            <h2>声明</h2>
-            <p>软件基于键鼠自动开发 100%的绝对绿色安全 存疑请立即删除<br>请严格遵守相关法律和规定 本软件不提供任何违法违规服务<br>不得利用本站从事任何违法活动 禁止未经授权转载、篡改网站内容<br>网站内容可能随产品更新而变化 不保证所有信息完全准确或及时更新<br>继续使用默认同意以上所有内容 √</p>
-        </div>
+    <div class="pit">
+      <div class="reveal">
+        <b>激活词要「孤立」</b>
+        <small>整条消息只有「奕涵」两个字，前后加字都会变成普通提问。</small>
+      </div>
+      <div class="reveal">
+        <b>技能库不共存</b>
+        <small>V3、V2、V4 的技能库互相覆盖，切版本会重写，稳定后装回 V4 才回来。</small>
+      </div>
+      <div class="reveal">
+        <b>别频繁来回切</b>
+        <small>每次切换都重写规则和技能库，选定一版跑通就固定用它。</small>
+      </div>
     </div>
+
+    <div class="rec reveal">
+      <h4>推荐组合 / RECOMMENDED</h4>
+      <ul>
+        <li>Codex V5 · 奕涵1（GPT-6 Astra），双写配置 + 技能库</li>
+        <li>Claude / Cursor V4，只写规则不装技能，上下文更省</li>
+        <li>豆包 V4，走云端全局记忆，人设最稳</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 下载 -->
+<div class="wrap">
+  <section class="dl reveal" id="download">
+    <div class="dl-main">
+      <div class="kicker">DOWNLOAD · FREE</div>
+      <h2>免费下载，装完就生效</h2>
+      <p>不卖卡密、不做会员，下载即完整功能。装之前建议先看三步上手，装完记得重启客户端再发激活词。</p>
+      <div class="dl-actions">
+        <a class="btn btn-primary" href="https://share.feijipan.com/s/Ur28FTZV" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          下载 v1.29.2
+        </a>
+        <a class="btn btn-ghost" href="https://qm.qq.com/q/mfJDoSnVE" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          加入交流群
+        </a>
+      </div>
+    </div>
+    <div class="dl-side">
+      <div class="row"><span>当前版本</span><b>v1.29.2</b></div>
+      <div class="row"><span>运行平台</span><b>Windows 10/11 x64</b></div>
+      <div class="row"><span>安装包</span><b>124 MB</b></div>
+      <div class="row"><span>激活词</span><b>奕涵</b></div>
+      <div class="row"><span>站点</span><b>YH-工具分享</b></div>
+    </div>
+  </section>
 </div>
 
-<!-- 右侧悬浮按钮 -->
-<button class="right-float-btn" id="openFeedbackBtn">问题反馈</button>
-
-<!-- 反馈表单弹窗 -->
-<div class="modal feedback-modal" id="feedbackModal">
-    <div class="modal-inner" style="position:relative;">
-        <button class="close-feedback" id="closeFeedbackBtn">×</button>
-        
-        <div style="background:#1a1d27; border-radius:16px; padding:28px; border:1px solid #2a2e3d;">
-            <div style="text-align:center; margin-bottom:32px;">
-                <div style="width:56px;height:56px; background:linear-gradient(135deg,#6c5ce7,#fd79a8); border-radius:16px; display:inline-flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:16px; box-shadow:0 8px 24px rgba(108,92,231,0.3);">✉️</div>
-                <h1 style="font-size:24px; font-weight:700; margin-bottom:8px; color:#e8e8ef;">问题反馈@订单查询@售后详情</h1>
-                <p style="color:#8b8fa3; font-size:14px; line-height:1.6;">可选、匿名地发送反馈，无需透露身份</p>
-            </div>
-
-            <div style="position:relative;">
-                <div class="cooldown-overlay" id="cooldownOverlay">
-                    <div class="clock" id="cooldownClock" style="width:80px;height:80px; border:3px solid #2a2e3d; border-top-color:#6c5ce7; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:700; color:#6c5ce7; margin-bottom:16px; animation:spin 3s linear infinite;">180</div>
-                    <div class="msg" id="cooldownMsg" style="font-size:14px; color:#8b8fa3; text-align:center; line-height:1.6;">发送过于频繁，请等待 <strong id="cooldownSec" style="color:#e8e8ef;">180</strong> 秒后重试</div>
-                    <div class="daily-info" id="dailyInfo" style="margin-top:12px; font-size:12px; color:#8b8fa3; opacity:0.6;"></div>
-                </div>
-
-                <form id="feedbackForm" onsubmit="return handleSubmit(event)">
-                    <div style="margin-bottom:18px;">
-                        <label style="display:block; font-size:13px; font-weight:600; color:#8b8fa3; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">反馈类型</label>
-                        <div style="display:flex; gap:8px; margin-bottom:20px;">
-                            <button type="button" class="tab active" data-value="问题反馈" onclick="selectTab(this)" style="flex:1; padding:11px 8px; background:#14161e; border:1px solid #2a2e3d; border-radius:10px; color:#8b8fa3; font-size:14px; font-weight:500; cursor:pointer; transition:all 0.2s; text-align:center;">问题反馈</button>
-                            <button type="button" class="tab" data-value="订单查询" onclick="selectTab(this)" style="flex:1; padding:11px 8px; background:#14161e; border:1px solid #2a2e3d; border-radius:10px; color:#8b8fa3; font-size:14px; font-weight:500; cursor:pointer; transition:all 0.2s; text-align:center;">订单查询</button>
-                            <button type="button" class="tab" data-value="售后问题" onclick="selectTab(this)" style="flex:1; padding:11px 8px; background:#14161e; border:1px solid #2a2e3d; border-radius:10px; color:#8b8fa3; font-size:14px; font-weight:500; cursor:pointer; transition:all 0.2s; text-align:center;">售后问题</button>
-                        </div>
-                    </div>
-                    <div style="margin-bottom:18px;">
-                        <label style="display:block; font-size:13px; font-weight:600; color:#8b8fa3; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">你的邮箱用于回复</label>
-                        <input type="text" id="senderName" placeholder="匿名用户" maxlength="50" style="width:100%; background:#14161e; border:1px solid #2a2e3d; border-radius:10px; padding:12px 16px; color:#e8e8ef; font-size:14px; outline:none; transition:border-color 0.2s, box-shadow 0.2s;">
-                        <div style="font-size:11px; color:#8b8fa3; margin-top:6px; opacity:0.7;">邮箱仅用于回复问题</div>
-                    </div>
-                    <div style="margin-bottom:18px;">
-                        <label style="display:block; font-size:13px; font-weight:600; color:#8b8fa3; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">反馈内容</label>
-                        <textarea id="message" placeholder="请输入你的反馈内容..." required style="width:100%; background:#14161e; border:1px solid #2a2e3d; border-radius:10px; padding:12px 16px; color:#e8e8ef; font-size:14px; min-height:160px; line-height:1.7; outline:none; transition:border-color 0.2s, box-shadow 0.2s; resize:vertical;"></textarea>
-                        <div style="font-size:11px; color:#8b8fa3; margin-top:6px; opacity:0.7;"><span id="charCount">0</span> / 5000 字符 · Ctrl+Enter 快捷发送</div>
-                    </div>
-                    <button type="submit" class="submit-btn" id="submitBtn" style="width:100%; padding:14px; background:linear-gradient(135deg,#6c5ce7,#a855f7); color:white; border:none; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; transition:all 0.3s;">
-                        <span class="spinner" style="display:none; width:18px; height:18px; border:2px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.8s linear infinite; margin-right:8px;"></span>
-                        <span class="btn-text">发送反馈</span>
-                        <span class="btn-loading" style="display:none;">发送中...</span>
-                    </button>
-                </form>
-            </div>
-            <div style="text-align:center; margin-top:24px; font-size:12px; color:#8b8fa3; opacity:0.5;">2026 奕涵 版权所有</div>
-        </div>
+<!-- 页脚 -->
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#top">
+        <span class="mark" style="width:30px;height:30px;border-radius:9px">
+          <img src="https://s41.ax1x.com/2026/12/12/pupIHu6.png" alt="YH-工具分享">
+        </span>
+        <span class="brand-name">YH-工具分享</span>
+      </a>
+      <nav class="foot-links">
+        <a href="#features">特性</a>
+        <a href="#demo">界面</a>
+        <a href="#quickstart">三步上手</a>
+        <a href="#versions">版本选择</a>
+        <a href="#clients">客户端对照</a>
+        <a href="#trouble">排障</a>
+        <a href="#download">下载</a>
+      </nav>
     </div>
-</div>
-
-<!-- 使用说明弹窗 -->
-<div class="modal" id="instructionModal">
-    <div class="modal-content">
-        <h3>奕涵 - 使用说明书</h3>
-        
-        <p style="font-size:18px;color:#e86ed0;font-weight:bold;">一、下载步骤</p>
-        <p>1. 下载对应版本的解压工具和版本</p>
-        <p>2. 双击「自动提货软件.exe」验证解压，</p>
-        <p>3. 选择「版本文件」输入卡密</p>
-        
-        <p style="font-size:18px;color:#e86ed0;font-weight:bold;">二、使用教程</p>
-        <p>启动后效果如下：</p>
-        <img src="" alt="程序启动截图">
-        
-        <p>1. </p>
-        <p>2. </p>
-        <p>3. </p>
-        
-        <p style="font-size:18px;color:#e86ed0;font-weight:bold;">三、常见问题</p>
-        <p>Q：启动提示报错？<br>A：关闭杀毒软件，以管理员身份运行</p>
-        <p>Q：取色不精准？<br>A：调整游戏分辨率为1920*1080，关闭全屏</p>
-
-        <button class="close-btn" id="closeModal">关闭</button>
+    <div class="foot-meta">
+      2026 YH-工具分享 版权所有 · 免费软件分享站点，不销售任何产品或服务<br>
+      YH · ARMOR PIERCING ENGINE &nbsp;·&nbsp; v1.29.2 &nbsp;·&nbsp; Windows 10 / 11 x64 &nbsp;·&nbsp; 完全免费
     </div>
-</div>
+  </div>
+</footer>
 
-<!-- 提示框 -->
-<div class="toast" id="toast" style="position:fixed; top:24px; right:24px; padding:14px 20px; border-radius:12px; font-size:14px; font-weight:500; z-index:1000; transform:translateX(120%); transition:transform 0.4s cubic-bezier(0.22,1,0.36,1); max-width:360px;"></div>
+<button class="totop" id="toTop" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+</button>
 
 <script>
-// 说明弹窗交互
-const instructionBtn = document.getElementById('instructionBtn');
-const instructionModal = document.getElementById('instructionModal');
-const closeModal = document.getElementById('closeModal');
+(function(){
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(pointer: fine)').matches;
 
-instructionBtn.addEventListener('click', () => {
-    instructionModal.classList.add('show');
-});
-closeModal.addEventListener('click', () => {
-    instructionModal.classList.remove('show');
-});
-instructionModal.addEventListener('click', (e) => {
-    if(e.target === instructionModal) instructionModal.classList.remove('show');
-});
+  /* ---------- 滚动渐入 ---------- */
+  var els = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -60px 0px' });
+    els.forEach(function(el){ io.observe(el); });
+  } else {
+    els.forEach(function(el){ el.classList.add('in'); });
+  }
 
-// 反馈表单弹窗控制
-const openFeedbackBtn = document.getElementById('openFeedbackBtn');
-const feedbackModal = document.getElementById('feedbackModal');
-const closeFeedbackBtn = document.getElementById('closeFeedbackBtn');
+  /* ---------- 导航状态 / 进度 / 回顶 ---------- */
+  var nav = document.getElementById('nav');
+  var bar = document.getElementById('navProgress');
+  var toTop = document.getElementById('toTop');
+  var ticking = false;
 
-openFeedbackBtn.addEventListener('click', () => {
-    feedbackModal.classList.add('show');
-});
-closeFeedbackBtn.addEventListener('click', () => {
-    feedbackModal.classList.remove('show');
-});
-feedbackModal.addEventListener('click', (e) => {
-    if(e.target === feedbackModal) feedbackModal.classList.remove('show');
-});
+  function onScroll(){
+    var y = window.pageYOffset || document.documentElement.scrollTop;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    nav.classList.toggle('scrolled', y > 16);
+    if(bar) bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+    if(toTop) toTop.classList.toggle('show', y > 700);
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  onScroll();
 
-// 反馈表单核心JS（修复倒计时和发送bug）
-var W3F_KEY = '12796d4d-8f6e-481a-ba8a-dd4253cc551a';
-var selectedType = '问题反馈';
-var COOLDOWN = 60;
-var DAILY_MAX = 2;
-var cooldownTimer = null;
-
-function getFingerprint(){var c=document.createElement('canvas');var ctx=c.getContext('2d');ctx.textBaseline='top';ctx.font='14px Arial';ctx.fillText('fp_test_'+navigator.userAgent,2,2);var canvas=c.toDataURL().slice(-32);var scr=window.screen.width+'x'+window.screen.height+'x'+window.screen.colorDepth;var tz=new Date().getTimezoneOffset();var lang=navigator.language;var raw=canvas+'|'+scr+'|'+tz+'|'+lang+'|'+navigator.hardwareConcurrency;var hash=0;for(var i=0;i<raw.length;i++){var chr=raw.charCodeAt(i);hash=((hash<<5)-hash)+chr;hash|=0;}return 'fp_'+Math.abs(hash).toString(36);}
-
-var cachedIP=localStorage.getItem('_fb_ip');var ipPromise=null;
-function getIP(){if(cachedIP)return Promise.resolve(cachedIP);ipPromise=fetch('https://api.ipify.org?format=json').then(function(r){return r.json();}).then(function(d){cachedIP=d.ip;localStorage.setItem('_fb_ip',cachedIP);return cachedIP;}).catch(function(){return 'unknown';});return ipPromise;}
-
-var STORE_KEY='_fb_limit';
-function getLimitData(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||{};}catch(e){return{}}}
-function setLimitData(data){localStorage.setItem(STORE_KEY,JSON.stringify(data));}
-function getToday(){return new Date().toISOString().slice(0,10);}
-
-// 修复：检查冷却逻辑
-function checkLimit(){
-    var data=getLimitData();
-    var now=Date.now();
-    var today=getToday();
-    
-    // 每天重置计数
-    if(data.date!==today){
-        setLimitData({date:today,count:0,lastSend:0});
-        return{ok:true};
-    }
-    
-    // 计算距离上次发送的时间差（秒）
-    var elapsed=(now-(data.lastSend||0))/1000;
-    
-    // 冷却中
-    if(elapsed<COOLDOWN&&data.lastSend>0){
-        var remaining=Math.ceil(COOLDOWN-elapsed);
-        return{ok:false,reason:'cooldown',seconds:remaining,used:data.count,max:DAILY_MAX};
-    }
-    
-    // 每日次数超限
-    if(data.count>=DAILY_MAX){
-        return{ok:false,reason:'daily',used:data.count,max:DAILY_MAX};
-    }
-    
-    // 可以发送
-    return{ok:true,used:data.count,max:DAILY_MAX};
-}
-
-// 修复：记录发送时间
-function recordSend(){
-    var data=getLimitData();
-    var today=getToday();
-    
-    if(data.date!==today){
-        data={date:today,count:0,lastSend:0};
-    }
-    
-    data.count++;
-    data.lastSend=Date.now(); // 记录当前时间戳
-    data.fingerprint=getFingerprint();
-    setLimitData(data);
-}
-
-// 修复：倒计时逻辑（核心bug修复）
-function showCooldown(remaining,used){
-    var overlay=document.getElementById('cooldownOverlay');
-    var clock=document.getElementById('cooldownClock');
-    var sec=document.getElementById('cooldownSec');
-    var msg=document.getElementById('cooldownMsg');
-    var info=document.getElementById('dailyInfo');
-    
-    // 先清除旧的定时器，避免多个定时器冲突
-    if(cooldownTimer) clearInterval(cooldownTimer);
-    
-    // 显示冷却遮罩
-    overlay.classList.add('show');
-    clock.textContent=remaining;
-    sec.textContent=remaining;
-    info.textContent='今日已发送 '+used+'/'+DAILY_MAX+' 封';
-    
-    // 启动倒计时定时器
-    cooldownTimer=setInterval(function(){
-        remaining--;
-        clock.textContent=remaining;
-        sec.textContent=remaining;
-        
-        // 倒计时结束，隐藏遮罩
-        if(remaining<=0){
-            clearInterval(cooldownTimer);
-            overlay.classList.remove('show');
-            checkAndShow(); // 重新检查状态
-            return;
-        }
-    },1000); // 每秒执行一次
-}
-
-// 修复：每日限额提示
-function showDailyLimit(used){
-    var overlay=document.getElementById('cooldownOverlay');
-    var clock=document.getElementById('cooldownClock');
-    var msg=document.getElementById('cooldownMsg');
-    var info=document.getElementById('dailyInfo');
-    var sec=document.getElementById('cooldownSec');
-    
-    overlay.classList.add('show');
-    clock.textContent='⛔';
-    clock.style.animation='none';
-    clock.style.borderTopColor='#ff6b6b';
-    clock.style.color='#ff6b6b';
-    clock.style.borderColor='#ff6b6b';
-    msg.innerHTML='您的反馈我已经收到了会尽快回复请勿重复发送（<strong>'+DAILY_MAX+'封</strong>）<br>请明天再试';
-    info.textContent='每日限额 '+DAILY_MAX+' 封 · 每日 00:00 自动重置';
-}
-
-// 修复：页面加载时检查状态
-function checkAndShow(){
-    var status=checkLimit();
-    if(!status.ok){
-        if(status.reason==='cooldown'){
-            showCooldown(status.seconds,status.used);
-        }else if(status.reason==='daily'){
-            showDailyLimit(status.used);
-        }
-    } else {
-        // 如果可以发送，确保遮罩隐藏
-        document.getElementById('cooldownOverlay').classList.remove('show');
-    }
-}
-
-// 初始化检查
-checkAndShow();
-
-// 反馈类型切换
-function selectTab(el){
-    document.querySelectorAll('.tab').forEach(function(t){
-        t.classList.remove('active');
+  if(toTop){
+    toTop.addEventListener('click', function(){
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     });
-    el.classList.add('active');
-    selectedType=el.dataset.value;
-}
+  }
 
-// 字符计数
-var messageEl=document.getElementById('message');
-var charCount=document.getElementById('charCount');
-messageEl.addEventListener('input',function(){
-    charCount.textContent=messageEl.value.length;
-    charCount.style.color=messageEl.value.length>4500?'#ff6b6b':'#8b8fa3';
-});
+  /* ---------- 导航高亮 ---------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var map = {};
+  links.forEach(function(a){ map[a.getAttribute('href').slice(1)] = a; });
+  if('IntersectionObserver' in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var a = map[en.target.id];
+        if(!a || !en.isIntersecting) return;
+        links.forEach(function(l){ l.classList.remove('active'); });
+        a.classList.add('active');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    Object.keys(map).forEach(function(id){
+      var sec = document.getElementById(id);
+      if(sec) spy.observe(sec);
+    });
+  }
 
-// Ctrl+Enter快捷发送
-messageEl.addEventListener('keydown',function(e){
-    if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){
-        e.preventDefault();
-        document.getElementById('feedbackForm').requestSubmit();
-    }
-});
-
-// 提示弹窗
-function showToast(msg,type){
-    var t=document.getElementById('toast');
-    t.textContent=msg;
-    t.className='toast '+(type||'success')+' show';
-    setTimeout(function(){
-        t.classList.remove('show');
-    },4000);
-}
-
-// 修复：提交表单逻辑
-async function handleSubmit(e){
-    e.preventDefault();
-    
-    // 先检查发送限制
-    var status=checkLimit();
-    if(!status.ok){
-        if(status.reason==='cooldown'){
-            showCooldown(status.seconds,status.used);
-            showToast('发送太频繁，请等待 '+status.seconds+' 秒','warn');
-        }else{
-            showDailyLimit(status.used);
-            showToast('今日已发满 '+DAILY_MAX+' 封，明天再来','error');
-        }
-        return false;
-    }
-    
-    // 验证内容
-    var senderName=document.getElementById('senderName').value.trim()||'匿名用户';
-    var message=messageEl.value.trim();
-    if(!message){
-        showToast('请输入反馈内容','error');
-        return false;
-    }
-    
-    // 禁用发送按钮，显示加载
-    var btn=document.getElementById('submitBtn');
-    btn.disabled=true;
-    btn.classList.add('loading');
-    
-    try{
-        // 获取IP（用于记录）
-        await getIP();
-        
-        // 发送请求到web3forms
-        var res=await fetch('https://api.web3forms.com/submit',{
-            method:'POST',
-            headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({
-                access_key:W3F_KEY,
-                subject:'['+selectedType+'] 匿名反馈',
-                from_name:senderName,
-                反馈类型:selectedType,
-                称呼:senderName,
-                内容:message,
-                时间:new Date().toLocaleString('zh-CN'),
-                _template:'table'
-            })
+  /* ---------- 鼠标光晕（单层，rAF 缓动） ---------- */
+  var glow = document.getElementById('cursorGlow');
+  if(fine && !reduce && glow){
+    document.body.classList.add('has-pointer');
+    var gx = 0, gy = 0, cx = 0, cy = 0, raf = null;
+    window.addEventListener('mousemove', function(e){
+      gx = e.clientX; gy = e.clientY;
+      if(!raf){
+        raf = requestAnimationFrame(function(){
+          cx += (gx - cx) * 0.14;
+          cy += (gy - cy) * 0.14;
+          glow.style.transform = 'translate3d(' + cx + 'px,' + cy + 'px,0) translate3d(-50%,-50%,0)';
+          raf = null;
         });
-        
-        var data=await res.json();
-        
-        // 发送成功
-        if(data.success){
-            recordSend(); // 记录发送时间
-            showToast('✅ 反馈发送成功！','success');
-            
-            // 重置表单
-            document.getElementById('feedbackForm').reset();
-            charCount.textContent='0';
-            
-            // 重置反馈类型为默认
-            document.querySelectorAll('.tab').forEach(function(t,i){
-                t.classList.toggle('active',i===0);
-            });
-            selectedType='问题反馈';
-            
-            // 检查并显示冷却
-            checkAndShow();
-        }else{
-            throw new Error(data.message||'发送失败');
-        }
-    }catch(err){
-        showToast('⚠️ '+err.message,'error');
-    }finally{
-        // 恢复按钮状态
-        btn.disabled=false;
-        btn.classList.remove('loading');
+      }
+    }, { passive: true });
+  }
+
+  /* ---------- 卡片聚光 + 微倾（仅悬停单卡） ---------- */
+  if(fine && !reduce){
+    document.querySelectorAll('.fcard').forEach(function(card){
+      card.addEventListener('mousemove', function(e){
+        var r = card.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width;
+        var py = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--mx', (px * 100) + '%');
+        card.style.setProperty('--my', (py * 100) + '%');
+        card.style.setProperty('--ry', ((px - 0.5) * 6).toFixed(2) + 'deg');
+        card.style.setProperty('--rx', ((0.5 - py) * 6).toFixed(2) + 'deg');
+      });
+      card.addEventListener('mouseleave', function(){
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
+    });
+  }
+
+  /* ---------- 数字滚动 ---------- */
+  var counters = document.querySelectorAll('.stat b[data-count]');
+  function runCount(el){
+    var target = parseInt(el.getAttribute('data-count'), 10) || 0;
+    if(reduce || target === 0){ el.firstChild.nodeValue = String(target); return; }
+    var start = null, dur = 1300;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      el.firstChild.nodeValue = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if(p < 1) requestAnimationFrame(step);
     }
-    
-    return false;
-}
+    requestAnimationFrame(step);
+  }
+  if(counters.length){
+    if('IntersectionObserver' in window){
+      var cio = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if(en.isIntersecting){ runCount(en.target); cio.unobserve(en.target); }
+        });
+      }, { threshold: 0.4 });
+      counters.forEach(function(c){ cio.observe(c); });
+    } else {
+      counters.forEach(runCount);
+    }
+  }
+
+  /* ---------- 客户端坞切换 ---------- */
+  var dock = document.querySelectorAll('.dock span');
+  dock.forEach(function(item){
+    item.addEventListener('click', function(){
+      dock.forEach(function(d){ d.classList.remove('on'); });
+      item.classList.add('on');
+    });
+  });
+
+  /* ---------- 日志打字机 ---------- */
+  var logEl = document.getElementById('logText');
+  var lines = [
+    '注入成功 · 重启后生效',
+    'codex -> ~/.codex/AGENTS.md  写入完成',
+    '原文件已备份 · 可随时还原',
+    'skill library 63 modules 就绪',
+    '等待激活词：奕涵'
+  ];
+  if(logEl && !reduce){
+    var li = 0, ci = 0, del = false;
+    var tick = function(){
+      var line = lines[li];
+      if(!del){
+        ci++;
+        logEl.textContent = line.slice(0, ci);
+        if(ci >= line.length){ del = true; return setTimeout(tick, 2300); }
+        return setTimeout(tick, 40);
+      }
+      ci -= 2;
+      logEl.textContent = ci > 0 ? line.slice(0, ci) : '';
+      if(ci <= 0){ del = false; ci = 0; li = (li + 1) % lines.length; return setTimeout(tick, 340); }
+      return setTimeout(tick, 18);
+    };
+    setTimeout(tick, 1000);
+  }
+})();
 </script>
 </body>
 </html>
